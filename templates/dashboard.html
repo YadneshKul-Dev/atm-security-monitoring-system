@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart ATM Security & Safety Monitoring System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --bg-card: #111827;
+            --primary: #00d4ff;
+            --primary-glow: rgba(0, 212, 255, 0.3);
+            --success: #00ff88;
+            --warning: #ffd93d;
+            --danger: #ff4757;
+            --danger-glow: rgba(255, 71, 87, 0.4);
+            --text-primary: #e5e7eb;
+            --text-secondary: #9ca3af;
+            --border-color: rgba(0, 212, 255, 0.2);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-container { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #0f1729 0%, #0a0e17 100%);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-section { padding: 0 20px 30px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; }
+
+        .logo { display: flex; align-items: center; gap: 12px; }
+
+        .logo-icon {
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, var(--primary), #0066ff);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .logo-text h1 { font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 700; color: var(--primary); }
+        .logo-text span { font-size: 11px; color: var(--text-secondary); letter-spacing: 2px; }
+
+        .menu-section { flex: 1; overflow-y: auto; }
+
+        .menu-category { padding: 10px 20px; font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 2px; }
+
+        .menu-item {
+            display: flex; align-items: center; gap: 12px; padding: 14px 20px;
+            color: var(--text-secondary); text-decoration: none;
+            transition: all 0.3s ease; border-left: 3px solid transparent; cursor: pointer;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.1) 0%, transparent 100%);
+            color: var(--primary); border-left-color: var(--primary);
+        }
+
+        .menu-item i { font-size: 18px; width: 24px; }
+        .menu-item span { font-size: 14px; font-weight: 500; }
+        .menu-item .badge { margin-left: auto; background: var(--danger); color: white; font-size: 10px; padding: 2px 8px; border-radius: 10px; }
+
+        .main-content { flex: 1; margin-left: 260px; }
+
+        .top-navbar {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .navbar-left { display: flex; align-items: center; gap: 20px; }
+
+        .page-title { font-family: 'Orbitron', sans-serif; font-size: 20px; font-weight: 600; color: var(--primary); }
+
+        .live-indicator {
+            display: flex; align-items: center; gap: 8px;
+            background: rgba(0, 255, 136, 0.1); padding: 6px 14px;
+            border-radius: 20px; border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .live-dot {
+            width: 8px; height: 8px; background: var(--success); border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.7); }
+            50% { opacity: 0.8; box-shadow: 0 0 0 8px rgba(0, 255, 136, 0); }
+        }
+
+        .live-indicator span { font-size: 12px; font-weight: 600; color: var(--success); text-transform: uppercase; letter-spacing: 1px; }
+
+        .navbar-right { display: flex; align-items: center; gap: 20px; }
+
+        .atm-id-display { background: var(--glass-bg); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border-color); }
+        .atm-id-display span { font-size: 12px; color: var(--text-secondary); }
+        .atm-id-display strong { color: var(--primary); font-family: 'Orbitron', sans-serif; }
+
+        .nav-icons { display: flex; gap: 15px; }
+
+        .nav-icon {
+            width: 40px; height: 40px; background: var(--glass-bg);
+            border: 1px solid var(--border-color); border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; color: var(--text-secondary); cursor: pointer;
+        }
+
+        .nav-icon:hover { color: var(--primary); border-color: var(--primary); box-shadow: 0 0 15px var(--primary-glow); }
+        .nav-icon .notification-dot { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; background: var(--danger); border-radius: 50%; }
+
+        .user-profile { display: flex; align-items: center; gap: 10px; padding: 8px 15px; background: var(--glass-bg); border: 1px solid var(--border-color); border-radius: 10px; }
+        .user-avatar { width: 35px; height: 35px; background: linear-gradient(135deg, var(--primary), #0066ff); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .user-info span { display: block; font-size: 13px; font-weight: 600; }
+        .user-info small { font-size: 11px; color: var(--text-secondary); }
+
+        .dashboard-content { padding: 25px; display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+        .camera-section {
+            grid-column: 1; grid-row: 1 / 3;
+            background: var(--bg-card); border-radius: 16px;
+            border: 1px solid var(--border-color); overflow: hidden;
+        }
+
+        .section-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid var(--border-color); }
+
+        .section-title { display: flex; align-items: center; gap: 10px; }
+        .section-title i { color: var(--primary); font-size: 20px; }
+        .section-title h2 { font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 600; }
+
+        .camera-controls { display: flex; gap: 10px; }
+
+        .cam-btn { padding: 8px 14px; background: var(--glass-bg); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-secondary); font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .cam-btn:hover { color: var(--primary); border-color: var(--primary); }
+        .cam-btn.recording { background: rgba(255, 71, 87, 0.2); border-color: var(--danger); color: var(--danger); }
+
+        .camera-view { position: relative; height: 420px; background: #000; display: flex; align-items: center; justify-content: center; }
+
+        .camera-placeholder { text-align: center; color: var(--text-secondary); }
+        .camera-placeholder i { font-size: 80px; margin-bottom: 20px; opacity: 0.3; animation: blink 2s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.6; } }
+        .camera-placeholder p { font-size: 14px; }
+
+        .camera-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+
+        .overlay-info { position: absolute; top: 15px; left: 15px; display: flex; gap: 15px; }
+
+        .overlay-tag { background: rgba(0, 0, 0, 0.7); padding: 6px 12px; border-radius: 6px; font-size: 11px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--border-color); }
+        .overlay-tag i { color: var(--primary); }
+        .overlay-tag span { color: var(--success); }
+
+        .restricted-line-overlay { position: absolute; left: 0; width: 100%; height: 3px; background: var(--danger); top: 65%; box-shadow: 0 0 20px var(--danger); }
+        .restricted-line-overlay::before { content: 'RESTRICTED ZONE'; position: absolute; left: 10px; top: -25px; font-size: 10px; color: var(--danger); font-weight: 600; letter-spacing: 1px; }
+
+        .gps-overlay { position: absolute; bottom: 15px; right: 15px; background: rgba(0, 0, 0, 0.8); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 11px; font-family: 'Orbitron', sans-serif; }
+        .gps-overlay i { color: var(--warning); margin-right: 6px; }
+
+        .status-cards { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 15px; }
+
+        .status-card { background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); padding: 18px; display: flex; align-items: center; gap: 15px; transition: all 0.3s ease; }
+        .status-card:hover { border-color: var(--primary); box-shadow: 0 0 20px var(--primary-glow); }
+        .status-card.warning { border-color: rgba(255, 71, 87, 0.3); }
+        .status-card.warning:hover { box-shadow: 0 0 20px var(--danger-glow); }
+
+        .status-icon { width: 50px; height: 50px; background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 212, 255, 0.05)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--primary); }
+        .status-card.warning .status-icon { background: linear-gradient(135deg, rgba(255, 71, 87, 0.2), rgba(255, 71, 87, 0.05)); color: var(--danger); }
+
+        .status-info h3 { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+        .status-info .value { font-size: 24px; font-weight: 700; font-family: 'Orbitron', sans-serif; color: var(--success); }
+        .status-card.warning .value { color: var(--danger); }
+
+        .atm-status-card { grid-column: 2; grid-row: 2; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); padding: 20px; text-align: center; }
+        .atm-status-card h3 { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; }
+
+        .status-indicator { display: inline-flex; align-items: center; gap: 12px; padding: 12px 24px; background: rgba(0, 255, 136, 0.1); border-radius: 30px; border: 2px solid var(--success); }
+        .status-indicator.alert { background: rgba(255, 71, 87, 0.1); border-color: var(--danger); animation: glow 1s infinite; }
+        @keyframes glow { 0%, 100% { box-shadow: 0 0 10px var(--danger-glow); } 50% { box-shadow: 0 0 30px var(--danger-glow); } }
+
+        .status-dot { width: 12px; height: 12px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+        .status-indicator.alert .status-dot { background: var(--danger); }
+        .status-indicator span { font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 600; color: var(--success); }
+        .status-indicator.alert span { color: var(--danger); }
+
+        .risk-level { margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 12px; color: var(--text-secondary); }
+        .risk-bar { width: 100px; height: 6px; background: var(--bg-dark); border-radius: 3px; overflow: hidden; }
+        .risk-fill { height: 100%; background: var(--success); border-radius: 3px; transition: width 0.5s ease; }
+        .risk-fill.high { background: var(--danger); }
+
+        .alerts-section { grid-column: 1 / 3; background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-color); }
+
+        .alerts-table { width: 100%; border-collapse: collapse; }
+        .alerts-table th { text-align: left; padding: 15px 20px; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border-color); background: var(--glass-bg); }
+        .alerts-table td { padding: 15px 20px; font-size: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .alerts-table tr:hover { background: rgba(0, 212, 255, 0.05); }
+
+        .alert-type-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .alert-type-badge.warning { background: rgba(255, 71, 87, 0.2); color: var(--danger); border: 1px solid rgba(255, 71, 87, 0.3); }
+        .alert-type-badge.info { background: rgba(0, 212, 255, 0.2); color: var(--primary); border: 1px solid rgba(0, 212, 255, 0.3); }
+        .alert-type-badge.success { background: rgba(0, 255, 136, 0.2); color: var(--success); border: 1px solid rgba(0, 255, 136, 0.3); }
+
+        .alert-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+        .alert-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+        .alert-status.resolved .dot { background: var(--text-secondary); }
+
+        .charts-section { grid-column: 2; grid-row: 3; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); padding: 20px; }
+
+        .chart-container { height: 150px; display: flex; align-items: flex-end; justify-content: space-around; gap: 10px; padding: 20px 0; }
+        .chart-bar { flex: 1; background: linear-gradient(180deg, var(--primary), rgba(0, 212, 255, 0.2)); border-radius: 6px 6px 0 0; position: relative; min-height: 20px; }
+        .chart-bar span { position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--text-secondary); }
+        .chart-bar .value { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; color: var(--primary); }
+
+        .panic-section { position: fixed; bottom: 30px; right: 30px; z-index: 200; }
+
+        .panic-button {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--danger), #cc0033);
+            border: 4px solid rgba(255, 71, 87, 0.5); color: white;
+            font-size: 30px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 40px var(--danger-glow);
+            animation: panic-pulse 2s infinite;
+        }
+
+        @keyframes panic-pulse { 0%, 100% { box-shadow: 0 0 40px var(--danger-glow); } 50% { box-shadow: 0 0 80px var(--danger-glow); } }
+        .panic-button:hover { transform: scale(1.1); }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="logo">
+                    <div class="logo-icon"><i class="fas fa-shield-alt"></i></div>
+                    <div class="logo-text"><h1>ATM SECURITY</h1><span>AI MONITORING</span></div>
+                </div>
+            </div>
+            <div class="menu-section">
+                <div class="menu-category">Main</div>
+                <a class="menu-item active"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+                <a class="menu-item"><i class="fas fa-video"></i><span>Live Monitoring</span><span class="badge">3</span></a>
+                <a class="menu-item"><i class="fas fa-bell"></i><span>Alerts</span></a>
+                <a class="menu-item"><i class="fas fa-list"></i><span>Activity Logs</span></a>
+                <div class="menu-category">Security</div>
+                <a class="menu-item"><i class="fas fa-building"></i><span>ATM Status</span></a>
+                <a class="menu-item"><i class="fas fa-chart-line"></i><span>Analytics</span></a>
+                <a class="menu-item"><i class="fas fa-shield-virus"></i><span>Threat Detection</span></a>
+                <div class="menu-category">System</div>
+                <a class="menu-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+                <a class="menu-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <nav class="top-navbar">
+                <div class="navbar-left">
+                    <h2 class="page-title">Dashboard</h2>
+                    <div class="live-indicator"><span class="live-dot"></span><span>AI Live</span></div>
+                </div>
+                <div class="navbar-right">
+                    <div class="atm-id-display"><span>ATM ID:</span><strong>ATM-001</strong></div>
+                    <div class="nav-icons">
+                        <div class="nav-icon"><i class="fas fa-search"></i></div>
+                        <div class="nav-icon"><i class="fas fa-bell"></i><span class="notification-dot"></span></div>
+                        <div class="nav-icon"><i class="fas fa-cog"></i></div>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar"><i class="fas fa-user"></i></div>
+                        <div class="user-info"><span>Admin</span><small>Security Manager</small></div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="dashboard-content">
+                <div class="camera-section">
+                    <div class="section-header">
+                        <div class="section-title"><i class="fas fa-video"></i><h2>LIVE CCTV FEED - ATM TERMINAL 01</h2></div>
+                        <div class="camera-controls">
+                            <button class="cam-btn"><i class="fas fa-expand"></i> Full Screen</button>
+                            <button class="cam-btn"><i class="fas fa-camera"></i> Snapshot</button>
+                            <button class="cam-btn"><i class="fas fa-record-vinyle"></i> Record</button>
+                        </div>
+                    </div>
+                    <div class="camera-view">
+                        <div class="camera-placeholder"><i class="fas fa-video"></i><p>AI Camera Feed Active</p></div>
+                        <div class="camera-overlay">
+                            <div class="overlay-info">
+                                <div class="overlay-tag"><i class="fas fa-user"></i><span id="personCount">0</span> Detected</div>
+                                <div class="overlay-tag"><i class="fas fa-eye"></i> AI Active</div>
+                                <div class="overlay-tag"><i class="fas fa-wifi"></i> Online</div>
+                            </div>
+                            <div class="restricted-line-overlay"></div>
+                            <div class="gps-overlay"><i class="fas fa-map-marker-alt"></i> Lat: 19.0760 | Long: 72.8777</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-cards">
+                    <div class="status-card">
+                        <div class="status-icon"><i class="fas fa-users"></i></div>
+                        <div class="status-info"><h3>Persons Detected</h3><div class="value" id="personsDetected">0</div></div>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div class="status-info"><h3>Active Alerts</h3><div class="value" id="activeAlerts">0</div></div>
+                    </div>
+                    <div class="status-card warning">
+                        <div class="status-icon"><i class="fas fa-clock"></i></div>
+                        <div class="status-info"><h3>Loitering</h3><div class="value" id="loiteringTime">0s</div></div>
+                    </div>
+                </div>
+
+                <div class="atm-status-card">
+                    <h3>ATM Security Status</h3>
+                    <div class="status-indicator" id="atmStatus"><div class="status-dot"></div><span>SECURE</span></div>
+                    <div class="risk-level"><span>Risk Level:</span><div class="risk-bar"><div class="risk-fill" id="riskFill" style="width: 10%"></div></div><span id="riskText">LOW</span></div>
+                </div>
+
+                <div class="alerts-section">
+                    <div class="section-header">
+                        <div class="section-title"><i class="fas fa-exclamation-circle"></i><h2>RECENT ALERTS</h2></div>
+                        <button class="cam-btn">View All</button>
+                    </div>
+                    <table class="alerts-table">
+                        <thead><tr><th>Time</th><th>Alert Type</th><th>ATM ID</th><th>Description</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>2024-04-20 14:32:15</td><td><span class="alert-type-badge warning">Restricted Line</span></td><td>ATM-001</td><td>Person crossed restricted zone</td><td><span class="alert-status"><span class="dot"></span> Active</span></td></tr>
+                            <tr><td>2024-04-20 14:28:45</td><td><span class="alert-type-badge info">Person Detected</span></td><td>ATM-001</td><td>Single person detected near ATM</td><td><span class="alert-status resolved"><span class="dot"></span> Resolved</span></td></tr>
+                            <tr><td>2024-04-20 14:15:30</td><td><span class="alert-type-badge warning">Loitering</span></td><td>ATM-001</td><td>Person loitering for 15+ seconds</td><td><span class="alert-status resolved"><span class="dot"></span> Resolved</span></td></tr>
+                            <tr><td>2024-04-20 13:45:20</td><td><span class="alert-type-badge success">System</span></td><td>ATM-001</td><td>System started successfully</td><td><span class="alert-status resolved"><span class="dot"></span> Resolved</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="charts-section">
+                    <div class="section-title" style="margin-bottom:15px"><i class="fas fa-chart-bar"></i><h2>Daily Alerts</h2></div>
+                    <div class="chart-container">
+                        <div class="chart-bar" style="height:60%"><span class="value">12</span><span>Mon</span></div>
+                        <div class="chart-bar" style="height:80%"><span class="value">18</span><span>Tue</span></div>
+                        <div class="chart-bar" style="height:45%"><span class="value">9</span><span>Wed</span></div>
+                        <div class="chart-bar" style="height:90%"><span class="value">22</span><span>Thu</span></div>
+                        <div class="chart-bar" style="height:70%"><span class="value">15</span><span>Fri</span></div>
+                        <div class="chart-bar" style="height:50%"><span class="value">11</span><span>Sat</span></div>
+                        <div class="chart-bar" style="height:35%"><span class="value">7</span><span>Sun</span></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="panic-section">
+            <button class="panic-button" id="panicBtn"><i class="fas fa-exclamation-triangle"></i></button>
+        </div>
+    </div>
+
+    <script>
+        let personCount = 0;
+        let alertCount = 0;
+        let loiteringSeconds = 0;
+
+        // Fetch real data from backend
+        async function fetchData() {
+            try {
+                // Get stats
+                const statsRes = await fetch('/api/stats');
+                const stats = await statsRes.json();
+                
+                document.getElementById('personsDetected').textContent = stats.persons || 0;
+                document.getElementById('activeAlerts').textContent = stats.critical || 0;
+                
+                // Get status
+                const statusRes = await fetch('/api/status');
+                const status = await statusRes.json();
+                
+                // Get threat level
+                const threatRes = await fetch('/api/threat-level');
+                const threat = await threatRes.json();
+                
+                // Update UI
+                const statusIndicator = document.getElementById('atmStatus');
+                const riskFill = document.getElementById('riskFill');
+                const riskText = document.getElementById('riskText');
+                
+                if (threat.level === 'HIGH') {
+                    statusIndicator.classList.add('alert');
+                    statusIndicator.querySelector('span').textContent = 'ALERT';
+                    riskFill.classList.add('high');
+                    riskFill.style.width = '70%';
+                    riskText.textContent = 'HIGH';
+                } else if (threat.level === 'MEDIUM') {
+                    statusIndicator.classList.remove('alert');
+                    statusIndicator.querySelector('span').textContent = 'MONITORING';
+                    riskFill.style.width = '40%';
+                    riskText.textContent = 'MEDIUM';
+                } else {
+                    statusIndicator.classList.remove('alert');
+                    statusIndicator.querySelector('span').textContent = 'SECURE';
+                    riskFill.classList.remove('high');
+                    riskFill.style.width = '10%';
+                    riskText.textContent = 'LOW';
+                }
+                
+                // Get alerts
+                const alertsRes = await fetch('/api/alerts?limit=10');
+                const alerts = await alertsRes.json();
+                
+                // Update alerts table
+                const tbody = document.querySelector('.alerts-table tbody');
+                if (tbody && alerts.length > 0) {
+                    let html = '';
+                    alerts.forEach(alert => {
+                        const badgeClass = alert.severity === 'CRITICAL' || alert.severity === 'HIGH' ? 'warning' : 
+                                          alert.severity === 'INFO' ? 'info' : 'success';
+                        html += `<tr>
+                            <td>${alert.timestamp}</td>
+                            <td><span class="alert-type-badge ${badgeClass}">${alert.type}</span></td>
+                            <td>${alert.location}</td>
+                            <td>${alert.description}</td>
+                            <td><span class="alert-status"><span class="dot"></span> Active</span></td>
+                        </tr>`;
+                    });
+                    tbody.innerHTML = html;
+                }
+                
+            } catch (e) {
+                console.log('Using offline mode');
+            }
+        }
+
+        // Initial fetch
+        fetchData();
+        
+        // Update every 3 seconds
+        setInterval(fetchData, 3000);
+
+        document.getElementById('panicBtn').addEventListener('click', async function() {
+            // Send panic alert to backend
+            try {
+                await fetch('/api/alerts/add', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        type: 'PANIC_ALERT',
+                        severity: 'CRITICAL',
+                        description: 'Emergency panic button triggered!',
+                        location: 'ATM-001'
+                    })
+                });
+            } catch(e) {}
+            
+            alert('PANIC ALERT TRIGGERED! Emergency protocols activated.');
+            alert('PANIC ALERT TRIGGERED!');
+        });
+    </script>
+</body>
+</html>

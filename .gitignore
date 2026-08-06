@@ -1,0 +1,29 @@
+# Secrets - never commit your real credentials
+.env
+
+# Local database and logs (contain your test run data, not needed in repo)
+atm_security.db
+alert_log.txt
+
+# Captured media from the camera/demo mode (keep the empty folders themselves)
+screenshots/*
+recordings/*
+!screenshots/.gitkeep
+!recordings/.gitkeep
+
+# Windows shortcut file - leaks your local file path and PC name
+*.lnk
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+env/
+.venv/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

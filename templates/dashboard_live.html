@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATM Security System</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg-dark:#0a0e17;--bg-card:#111827;--primary:#00d4ff;--primary-glow:rgba(0,212,255,0.3);--success:#00ff88;--warning:#ffd93d;--danger:#ff4757;--danger-glow:rgba(255,71,87,0.4);--text-primary:#e5e7eb;--text-secondary:#9ca3af;--border-color:rgba(0,212,255,0.2);--glass-bg:rgba(255,255,255,0.05)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg-dark);color:var(--text-primary);min-height:100vh}
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:50px 50px;pointer-events:none;z-index:0}
+.app-container{display:flex;min-height:100vh;position:relative;z-index:1}
+.login-overlay{position:fixed;inset:0;background:rgba(10,14,23,0.97);display:flex;align-items:center;justify-content:center;z-index:9999;backdrop-filter:blur(10px)}
+.login-box{background:var(--bg-card);border:1px solid var(--border-color);border-radius:20px;padding:50px 45px;width:400px;text-align:center;box-shadow:0 0 60px var(--primary-glow)}
+.login-box .logo-icon{width:70px;height:70px;margin:0 auto 20px;background:linear-gradient(135deg,var(--primary),#0066ff);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 0 30px var(--primary-glow)}
+.login-box h1{font-family:'Orbitron',sans-serif;font-size:20px;color:var(--primary);margin-bottom:5px}
+.login-box .subtitle{font-size:13px;color:var(--text-secondary);margin-bottom:30px}
+.login-box .input-group{margin-bottom:18px;text-align:left}
+.login-box .input-group label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:5px;text-transform:uppercase;letter-spacing:1px}
+.login-box .input-group input{width:100%;padding:14px 16px;background:var(--glass-bg);border:1px solid var(--border-color);border-radius:10px;color:var(--text-primary);font-size:15px;font-family:'Rajdhani',sans-serif;outline:none;transition:all 0.3s}
+.login-box .input-group input:focus{border-color:var(--primary);box-shadow:0 0 15px var(--primary-glow)}
+.login-box .login-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--primary),#0066ff);border:none;border-radius:10px;color:#fff;font-size:16px;font-weight:700;font-family:'Orbitron',sans-serif;cursor:pointer;transition:all 0.3s;margin-top:10px}
+.login-box .login-btn:hover{box-shadow:0 0 25px var(--primary-glow);transform:translateY(-2px)}
+.login-box .login-btn:disabled{opacity:0.5;cursor:not-allowed}
+.login-box .error-msg{color:var(--danger);font-size:13px;margin-top:12px;display:none}
+.login-box .error-msg.show{display:block}
+.sidebar{width:240px;background:linear-gradient(180deg,#0f1729 0%,#0a0e17 100%);border-right:1px solid var(--border-color);padding:20px 0;display:flex;flex-direction:column;flex-shrink:0}
+.logo-section{padding:0 20px 25px;border-bottom:1px solid var(--border-color);margin-bottom:15px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon-sm{width:44px;height:44px;background:linear-gradient(135deg,var(--primary),#0066ff);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 20px var(--primary-glow)}
+.logo-text h1{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--primary)}
+.logo-text span{font-size:10px;color:var(--text-secondary);letter-spacing:2px}
+.menu-category{padding:8px 20px;font-size:10px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:2px}
+.menu-item{display:flex;align-items:center;gap:12px;padding:12px 20px;color:var(--text-secondary);text-decoration:none;transition:all 0.3s;border-left:3px solid transparent;cursor:pointer}
+.menu-item:hover,.menu-item.active{background:linear-gradient(90deg,rgba(0,212,255,0.1) 0%,transparent 100%);color:var(--primary);border-left-color:var(--primary)}
+.menu-item i{font-size:16px;width:20px;text-align:center}.menu-item span{font-size:13px;font-weight:500}
+.menu-item .badge{margin-left:auto;background:var(--danger);color:#fff;font-size:9px;padding:2px 7px;border-radius:10px}
+.main-content{flex:1;display:flex;flex-direction:column;min-width:0}
+.top-navbar{background:rgba(17,24,39,0.7);backdrop-filter:blur(20px);border-bottom:1px solid var(--border-color);padding:12px 25px;display:flex;justify-content:space-between;align-items:center}
+.navbar-left{display:flex;align-items:center;gap:15px}.page-title{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:600;color:var(--primary)}
+.atm-selector{display:flex;gap:8px}
+.atm-btn{padding:6px 14px;background:var(--glass-bg);border:1px solid var(--border-color);border-radius:6px;color:var(--text-secondary);font-size:12px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:600;transition:all 0.3s}
+.atm-btn:hover{border-color:var(--primary);color:var(--primary)}
+.atm-btn.active{background:rgba(0,212,255,0.15);border-color:var(--primary);color:var(--primary);box-shadow:0 0 10px var(--primary-glow)}
+.navbar-right{display:flex;align-items:center;gap:15px}
+.live-indicator{display:flex;align-items:center;gap:6px;background:rgba(0,255,136,0.1);padding:5px 12px;border-radius:20px;border:1px solid rgba(0,255,136,0.3)}
+.live-dot{width:7px;height:7px;background:var(--success);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,136,0.7)}50%{opacity:0.8;box-shadow:0 0 0 8px rgba(0,255,136,0)}}
+.live-indicator span{font-size:11px;font-weight:600;color:var(--success);text-transform:uppercase}
+.user-profile{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--glass-bg);border:1px solid var(--border-color);border-radius:8px;cursor:pointer;position:relative}
+.user-profile:hover{border-color:var(--primary)}
+.user-avatar{width:30px;height:30px;background:linear-gradient(135deg,var(--primary),#0066ff);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.user-info span{font-size:12px;font-weight:600}.user-info small{font-size:10px;color:var(--text-secondary)}
+.tab-content{padding:20px;flex:1}.tab-pane{display:none}.tab-pane.active{display:block}
+.live-grid{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+.camera-section{background:var(--bg-card);border-radius:14px;border:1px solid var(--border-color);overflow:hidden}
+.section-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border-color)}
+.section-title{display:flex;align-items:center;gap:10px}.section-title i{color:var(--primary);font-size:18px}
+.section-title h2{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:600}
+.camera-view{position:relative;height:420px;background:#000}.camera-view img{width:100%;height:100%;object-fit:contain}
+.camera-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.overlay-info{position:absolute;top:12px;left:12px;display:flex;gap:10px}
+.overlay-tag{background:rgba(0,0,0,0.7);padding:5px 10px;border-radius:5px;font-size:10px;display:flex;align-items:center;gap:5px;border:1px solid var(--border-color)}
+.overlay-tag i{color:var(--primary)}.overlay-tag span{color:var(--success)}
+.gps-overlay{position:absolute;bottom:12px;right:12px;background:rgba(0,0,0,0.8);padding:6px 10px;border-radius:5px;font-size:10px;font-family:'Orbitron'}
+.gps-overlay i{color:var(--warning);margin-right:4px}
+.status-cards{display:flex;flex-direction:column;gap:12px}
+.status-card{background:var(--bg-card);border-radius:10px;border:1px solid var(--border-color);padding:15px;display:flex;align-items:center;gap:12px;transition:all 0.3s}
+.status-card:hover{border-color:var(--primary);box-shadow:0 0 15px var(--primary-glow)}
+.status-card.warning{border-color:rgba(255,71,87,0.3)}.status-card.warning:hover{box-shadow:0 0 15px var(--danger-glow)}
+.status-icon{width:44px;height:44px;background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(0,212,255,0.05));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--primary);flex-shrink:0}
+.status-card.warning .status-icon{background:linear-gradient(135deg,rgba(255,71,87,0.2),rgba(255,71,87,0.05));color:var(--danger)}
+.status-info h3{font-size:11px;color:var(--text-secondary);margin-bottom:2px;text-transform:uppercase}
+.status-info .value{font-size:22px;font-weight:700;font-family:'Orbitron';color:var(--success)}
+.status-card.warning .value{color:var(--danger)}
+.status-footer{grid-column:1/3;background:var(--bg-card);border-radius:12px;border:1px solid var(--border-color);padding:18px;text-align:center}
+.status-footer h3{font-size:11px;color:var(--text-secondary);text-transform:uppercase;margin-bottom:12px}
+.sec-indicator{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;background:rgba(0,255,136,0.1);border-radius:30px;border:2px solid var(--success)}
+.sec-indicator.alert{background:rgba(255,71,87,0.1);border-color:var(--danger);animation:glow 1s infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 10px var(--danger-glow)}50%{box-shadow:0 0 30px var(--danger-glow)}}
+.sec-dot{width:10px;height:10px;background:var(--success);border-radius:50%;animation:pulse 2s infinite}
+.sec-indicator.alert .sec-dot{background:var(--danger)}
+.sec-indicator span{font-family:'Orbitron';font-size:13px;font-weight:600;color:var(--success)}
+.sec-indicator.alert span{color:var(--danger)}
+.risk-level{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;color:var(--text-secondary)}
+.risk-bar{width:100px;height:5px;background:var(--bg-dark);border-radius:3px;overflow:hidden}
+.risk-fill{height:100%;background:var(--success);border-radius:3px;transition:width 0.5s}
+.risk-fill.high{background:var(--danger)}
+.alerts-section{background:var(--bg-card);border-radius:14px;border:1px solid var(--border-color)}
+.alerts-section .section-header{padding:14px 20px}
+.alerts-table{width:100%;border-collapse:collapse}
+.alerts-table th{text-align:left;padding:12px 16px;font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border-color);background:var(--glass-bg)}
+.alerts-table td{padding:11px 16px;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.04)}
+.alerts-table tr:hover{background:rgba(0,212,255,0.04)}
+.badge{display:inline-flex;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid transparent}
+.badge.critical{background:rgba(255,71,87,0.2);color:var(--danger);border-color:rgba(255,71,87,0.3)}
+.badge.warning{background:rgba(255,217,61,0.15);color:var(--warning);border-color:rgba(255,217,61,0.3)}
+.badge.info{background:rgba(0,212,255,0.15);color:var(--primary);border-color:rgba(0,212,255,0.3)}
+.badge.success{background:rgba(0,255,136,0.15);color:var(--success);border-color:rgba(0,255,136,0.3)}
+.alerts-filter,.date-filter{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.alerts-filter select,.date-filter input{padding:6px 10px;background:var(--glass-bg);border:1px solid var(--border-color);border-radius:6px;color:var(--text-primary);font-size:12px;font-family:'Rajdhani',sans-serif}
+.date-filter input{color-scheme:dark}
+.filter-btn{padding:6px 14px;background:rgba(0,212,255,0.15);border:1px solid var(--primary);border-radius:6px;color:var(--primary);font-size:12px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:600}
+.filter-btn:hover{background:rgba(0,212,255,0.25)}
+.atm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.atm-grid-card{background:var(--bg-card);border-radius:14px;border:1px solid var(--border-color);padding:20px;text-align:center;transition:all 0.3s}
+.atm-grid-card:hover{border-color:var(--primary);box-shadow:0 0 20px var(--primary-glow)}
+.atm-grid-card .atm-icon{width:60px;height:60px;margin:0 auto 12px;background:linear-gradient(135deg,rgba(0,212,255,0.15),rgba(0,212,255,0.05));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--primary)}
+.atm-grid-card h3{font-family:'Orbitron',sans-serif;font-size:14px;color:var(--primary);margin-bottom:4px}
+.atm-grid-card .loc{font-size:12px;color:var(--text-secondary);margin-bottom:10px}
+.atm-grid-card .status-tag{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:10px}
+.atm-grid-card .status-tag.secure{background:rgba(0,255,136,0.1);color:var(--success);border:1px solid rgba(0,255,136,0.3)}
+.atm-grid-card .status-tag.alert{background:rgba(255,71,87,0.1);color:var(--danger);border:1px solid rgba(255,71,87,0.3)}
+.atm-grid-card .stat-row{display:flex;justify-content:space-around;padding-top:10px;border-top:1px solid var(--border-color)}
+.atm-grid-card .stat-item{text-align:center}
+.atm-grid-card .stat-item .num{font-size:20px;font-weight:700;font-family:'Orbitron'}
+.atm-grid-card .stat-item .label{font-size:10px;color:var(--text-secondary);text-transform:uppercase}
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.chart-card{background:var(--bg-card);border-radius:14px;border:1px solid var(--border-color);padding:18px}
+.chart-card h3{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:600;color:var(--primary);margin-bottom:15px}
+.chart-bar-container{display:flex;align-items:flex-end;justify-content:space-around;height:160px;gap:6px;padding:10px 0}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.chart-bar{width:100%;max-width:40px;background:linear-gradient(180deg,var(--primary),rgba(0,212,255,0.2));border-radius:4px 4px 0 0;min-height:4px;transition:height 0.5s;position:relative}
+.chart-bar .val{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:600;color:var(--primary)}
+.chart-bar-wrap .lbl{font-size:9px;color:var(--text-secondary);margin-top:6px;text-align:center}
+.pie-chart{display:flex;align-items:center;justify-content:center;gap:20px;height:180px}
+.pie-visual{width:120px;height:120px;border-radius:50%}
+.pie-legend{display:flex;flex-direction:column;gap:6px}
+.pie-legend-item{display:flex;align-items:center;gap:8px;font-size:12px}
+.pie-legend-item .dot{width:10px;height:10px;border-radius:50%}
+.resolve-btn{padding:4px 10px;background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);border-radius:4px;color:var(--success);font-size:11px;cursor:pointer}
+.resolve-btn:hover{background:rgba(0,255,136,0.2)}
+.overview-stat{grid-column:1/-1;background:var(--bg-card);border-radius:14px;border:1px solid var(--border-color);padding:18px;text-align:center}
+.overview-stat h3{font-size:11px;color:var(--text-secondary);text-transform:uppercase;margin-bottom:10px}
+.overview-stat .big-num{font-size:36px;font-weight:700;font-family:'Orbitron';color:var(--primary)}
+.overview-stat .sub{font-size:12px;color:var(--text-secondary)}
+.loading{text-align:center;padding:30px;color:var(--text-secondary);font-size:14px}
+.loading i{margin-right:8px}.empty{text-align:center;padding:30px;color:var(--text-secondary);font-size:14px}
+.panic-section{position:fixed;bottom:25px;right:25px;z-index:200}
+.panic-btn{width:65px;height:65px;border-radius:50%;background:linear-gradient(135deg,var(--danger),#cc0033);border:4px solid rgba(255,71,87,0.5);color:#fff;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px var(--danger-glow);animation:panic-pulse 2s infinite}
+@keyframes panic-pulse{0%,100%{box-shadow:0 0 30px var(--danger-glow)}50%{box-shadow:0 0 60px var(--danger-glow)}}
+.panic-btn:hover{transform:scale(1.1)}
+
+.logout-dropdown{position:absolute;top:100%;right:0;margin-top:5px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:8px;padding:5px 0;min-width:140px;display:none;z-index:300;box-shadow:0 10px 30px rgba(0,0,0,0.5)}
+.logout-dropdown.show{display:block}
+.logout-dropdown div{padding:10px 16px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--text-secondary);transition:all 0.2s}
+.logout-dropdown div:hover{background:rgba(255,71,87,0.1);color:var(--danger)}
+@media(max-width:1024px){.live-grid{grid-template-columns:1fr}.atm-grid{grid-template-columns:1fr}.analytics-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+        <div class="logo-icon"><i class="fas fa-shield-alt"></i></div>
+        <h1>ATM SECURITY</h1>
+        <div class="subtitle">AI Monitoring System - Admin Login</div>
+        <div class="input-group"><label>Login ID</label><input type="text" id="loginUser" placeholder="Enter Admin ID"></div>
+        <div class="input-group"><label>Password</label><input type="password" id="loginPass" placeholder="Enter password"></div>
+        <button class="login-btn" id="loginBtn" onclick="doLogin()"><i class="fas fa-lock"></i> Sign In</button>
+        <div class="error-msg" id="loginError"><i class="fas fa-exclamation-circle"></i> Invalid credentials. Try Admin / admin@123</div>
+    </div>
+</div>
+<div class="app-container" id="dashboardApp" style="display:none">
+<aside class="sidebar">
+<div class="logo-section"><div class="logo"><div class="logo-icon-sm"><i class="fas fa-shield-alt"></i></div><div class="logo-text"><h1>ATM SECURITY</h1><span>AI MONITORING SYSTEM</span></div></div></div>
+<div class="menu-category">Navigation</div>
+<div class="menu-item active" data-tab="live"><i class="fas fa-video"></i><span>Live Monitoring</span></div>
+<div class="menu-item" data-tab="alerts"><i class="fas fa-bell"></i><span>Alert Log</span><span class="badge" id="alertBadge">0</span></div>
+<div class="menu-item" data-tab="datelogs"><i class="fas fa-calendar-alt"></i><span>Date Logs</span></div>
+<div class="menu-item" data-tab="active"><i class="fas fa-exclamation-triangle"></i><span>Active Logs</span></div>
+<div class="menu-item" data-tab="status"><i class="fas fa-building"></i><span>ATM Status</span></div>
+<div class="menu-item" data-tab="analytics"><i class="fas fa-chart-line"></i><span>Analytics</span></div>
+<div class="menu-category" style="margin-top:auto;padding-top:15px">Account</div>
+<div class="menu-item" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>Logout</span></div>
+</aside>
+<main class="main-content">
+<nav class="top-navbar">
+<div class="navbar-left"><h2 class="page-title" id="pageTitle">Live Monitoring</h2><div class="atm-selector"><button class="atm-btn active" data-atm="ATM-001">ATM-001</button><button class="atm-btn" data-atm="ATM-002">ATM-002</button><button class="atm-btn" data-atm="ATM-003">ATM-003</button></div></div>
+<div class="navbar-right"><div class="live-indicator"><span class="live-dot"></span><span>System Live</span></div><div class="user-profile" id="userProfile"><div class="user-avatar"><i class="fas fa-user-shield"></i></div><div class="user-info"><span>Admin</span><small>Security Manager</small></div><div class="logout-dropdown" id="logoutDropdown"><div onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Sign Out</div></div></div></div>
+</nav>
+<div class="tab-content">
+<div class="tab-pane active" id="tab-live">
+<div class="live-grid">
+<div class="camera-section"><div class="section-header"><div class="section-title"><i class="fas fa-video"></i><h2 id="camTitle">CCTV FEED - ATM-001</h2></div></div><div class="camera-view"><img src="/video_feed/ATM-001" id="videoStream" alt="Live Camera"><div class="camera-overlay"><div class="overlay-info"><div class="overlay-tag"><i class="fas fa-user"></i><span id="livePersonCount">0</span> Detected</div><div class="overlay-tag"><i class="fas fa-eye"></i> AI Active</div></div><div class="gps-overlay" id="liveGps"><i class="fas fa-map-marker-alt"></i>Loading...</div></div></div></div>
+<div class="status-cards"><div class="status-card"><div class="status-icon"><i class="fas fa-users"></i></div><div class="status-info"><h3>Persons</h3><div class="value" id="livePersons">0</div></div></div><div class="status-card"><div class="status-icon"><i class="fas fa-exclamation-triangle"></i></div><div class="status-info"><h3>Alerts</h3><div class="value" id="liveAlerts">0</div></div></div><div class="status-card warning"><div class="status-icon"><i class="fas fa-clock"></i></div><div class="status-info"><h3>Threat</h3><div class="value" id="liveThreat">LOW</div></div></div><div class="status-footer"><h3>Security Status</h3><div class="sec-indicator" id="secIndicator"><div class="sec-dot"></div><span>SECURE</span></div><div class="risk-level"><span>Risk Score:</span><div class="risk-bar"><div class="risk-fill" id="riskFill" style="width:10%"></div></div><span id="riskText">LOW</span></div></div></div></div></div>
+<div class="tab-pane" id="tab-alerts">
+<div class="alerts-section"><div class="section-header"><div class="section-title"><i class="fas fa-bell"></i><h2>ALERT HISTORY</h2></div><div class="alerts-filter"><select id="alertAtmFilter"><option value="">All ATMs</option><option value="ATM-001">ATM-001</option><option value="ATM-002">ATM-002</option><option value="ATM-003">ATM-003</option></select></div></div><table class="alerts-table"><thead><tr><th>Time</th><th>ATM</th><th>Type</th><th>Severity</th><th>Description</th></tr></thead><tbody id="alertLogTable"><tr><td colspan="5" class="loading"><i class="fas fa-spinner fa-spin"></i>Loading...</td></tr></tbody></table></div></div>
+<div class="tab-pane" id="tab-datelogs">
+<div class="alerts-section"><div class="section-header"><div class="section-title"><i class="fas fa-calendar-alt"></i><h2>DATE-WISE ALERT LOGS</h2></div><div class="date-filter"><span style="font-size:12px;color:var(--text-secondary)">From:</span><input type="date" id="dateFrom"><span style="font-size:12px;color:var(--text-secondary)">To:</span><input type="date" id="dateTo"><button class="filter-btn" onclick="loadDateLogs()"><i class="fas fa-search"></i> Search</button></div></div><table class="alerts-table"><thead><tr><th>Time</th><th>ATM</th><th>Type</th><th>Severity</th><th>Description</th></tr></thead><tbody id="dateLogTable"><tr><td colspan="5" class="empty">Select a date range and click Search</td></tr></tbody></table></div></div>
+<div class="tab-pane" id="tab-active">
+<div class="alerts-section"><div class="section-header"><div class="section-title"><i class="fas fa-exclamation-triangle"></i><h2>ACTIVE ALERTS</h2></div></div><table class="alerts-table"><thead><tr><th>Time</th><th>ATM</th><th>Type</th><th>Severity</th><th>Description</th><th>Action</th></tr></thead><tbody id="activeLogTable"><tr><td colspan="6" class="loading"><i class="fas fa-spinner fa-spin"></i>Loading...</td></tr></tbody></table></div></div>
+<div class="tab-pane" id="tab-status"><div class="atm-grid" id="atmGrid"></div></div>
+<div class="tab-pane" id="tab-analytics"><div class="analytics-grid"><div class="chart-card"><h3><i class="fas fa-calendar-day"></i> Daily Alerts (7 Days)</h3><div class="chart-bar-container" id="dailyChart"></div></div><div class="chart-card"><h3><i class="fas fa-tag"></i> Alerts by Type</h3><div class="pie-chart" id="typeChart"></div></div><div class="chart-card"><h3><i class="fas fa-map-marker-alt"></i> Alerts by ATM</h3><div class="pie-chart" id="atmChart"></div></div><div class="overview-stat"><h3>Total Alerts (All Time)</h3><div class="big-num" id="totalAlertsNum">0</div><div class="sub">across 3 ATM locations</div></div></div></div></div></main></div>
+<div class="panic-section"><button class="panic-btn" id="panicBtn"><i class="fas fa-exclamation-triangle"></i></button></div>
+<script>
+let currentAtm='ATM-001',currentTab='live';
+async function checkAuth(){
+    try{
+        const r=await fetch('/api/check-auth');
+        const d=await r.json();
+        if(d.logged_in){
+            document.getElementById('loginOverlay').style.display='none';
+            document.getElementById('dashboardApp').style.display='flex';
+            loadLiveData();loadAlertLog();
+            setInterval(loadLiveData,3000);
+        }
+    }catch(e){}
+}
+async function doLogin(){
+    const btn=document.getElementById('loginBtn');
+    btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Signing In...';
+    try{
+        const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('loginUser').value,password:document.getElementById('loginPass').value})});
+        if(r.ok){
+            document.getElementById('loginOverlay').style.display='none';
+            document.getElementById('dashboardApp').style.display='flex';
+            loadLiveData();loadAlertLog();setInterval(loadLiveData,3000);
+        }else{
+            document.getElementById('loginError').classList.add('show');
+            btn.disabled=false;btn.innerHTML='<i class="fas fa-lock"></i> Sign In';
+        }
+    }catch(e){
+        document.getElementById('loginError').classList.add('show');
+        btn.disabled=false;btn.innerHTML='<i class="fas fa-lock"></i> Sign In';
+    }
+}
+async function doLogout(){
+    await fetch('/api/logout',{method:'POST'});
+    document.getElementById('loginOverlay').style.display='flex';
+    document.getElementById('dashboardApp').style.display='none';
+    document.getElementById('loginError').classList.remove('show');
+    document.getElementById('loginUser').value='';
+    document.getElementById('loginPass').value='';
+}
+// Always show login on page load
+document.addEventListener('DOMContentLoaded',function(){
+    document.getElementById('loginOverlay').style.display='flex';
+    document.getElementById('dashboardApp').style.display='none';
+});
+document.getElementById('loginUser').addEventListener('keydown',e=>{if(e.key==='Enter'){if(!document.getElementById('loginPass').value)document.getElementById('loginPass').focus();else doLogin()}});
+document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.querySelectorAll('.menu-item[data-tab]').forEach(el=>{
+    el.addEventListener('click',function(){
+        const tab=this.dataset.tab;
+        document.querySelectorAll('.menu-item[data-tab]').forEach(m=>m.classList.remove('active'));
+        this.classList.add('active');
+        document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+        document.getElementById('tab-'+tab).classList.add('active');
+        currentTab=tab;
+        const titles={live:'Live Monitoring',alerts:'Alert Log',datelogs:'Date Logs',active:'Active Logs',status:'ATM Status',analytics:'Analytics'};
+        document.getElementById('pageTitle').textContent=titles[tab]||'Dashboard';
+        if(tab==='alerts')loadAlertLog();
+        if(tab==='active')loadActiveLogs();
+        if(tab==='status')loadAtmStatus();
+        if(tab==='analytics')loadAnalytics();
+        if(tab==='datelogs'){
+            const d=new Date();
+            document.getElementById('dateTo').value||=new Date(d-864e5).toISOString().slice(0,10);
+            document.getElementById('dateFrom').value||=new Date(d-7*864e5).toISOString().slice(0,10);
+            loadDateLogs();
+        }
+    });
+});
+document.querySelectorAll('.atm-btn').forEach(btn=>{
+    btn.addEventListener('click',function(){
+        document.querySelectorAll('.atm-btn').forEach(b=>b.classList.remove('active'));
+        this.classList.add('active');
+        currentAtm=this.dataset.atm;
+        document.getElementById('camTitle').textContent='CCTV FEED - '+currentAtm;
+        document.getElementById('videoStream').src='/video_feed/'+currentAtm;
+        loadLiveData();
+        if(currentTab==='alerts')loadAlertLog();
+    });
+});
+document.getElementById('userProfile').addEventListener('click',function(e){
+    document.getElementById('logoutDropdown').classList.toggle('show');
+    e.stopPropagation();
+});
+document.addEventListener('click',function(){document.getElementById('logoutDropdown').classList.remove('show');});
+document.getElementById('logoutBtn').addEventListener('click',doLogout);
+async function loadLiveData(){
+    try{
+        const[atmR,statsR]=await Promise.all([fetch('/api/atm/'+currentAtm),fetch('/api/stats')]);
+        const atm=await atmR.json();const stats=await statsR.json();
+        document.getElementById('livePersonCount').textContent=atm.persons||0;
+        document.getElementById('livePersons').textContent=atm.persons||0;
+        document.getElementById('liveAlerts').textContent=(stats[currentAtm]&&stats[currentAtm].total)||0;
+        const gps={'ATM-001':'Lat: 19.0760 | Long: 72.8777','ATM-002':'Lat: 19.0765 | Long: 72.8780','ATM-003':'Lat: 19.0755 | Long: 72.8770'};
+        document.getElementById('liveGps').innerHTML='<i class="fas fa-map-marker-alt"></i>'+(gps[currentAtm]||'');
+        const si=document.getElementById('secIndicator'),rf=document.getElementById('riskFill'),rt=document.getElementById('riskText'),lt=document.getElementById('liveThreat');
+        if(atm.status==='ALERT'){si.classList.add('alert');si.querySelector('span').textContent='ALERT';rf.classList.add('high');rf.style.width='80%';rt.textContent='HIGH';lt.textContent='HIGH';}
+        else if(atm.threat_level==='MEDIUM'){si.classList.remove('alert');si.querySelector('span').textContent='CAUTION';rf.classList.remove('high');rf.style.width='40%';rt.textContent='MEDIUM';lt.textContent='MEDIUM';}
+        else{si.classList.remove('alert');si.querySelector('span').textContent='SECURE';rf.classList.remove('high');rf.style.width='10%';rt.textContent='LOW';lt.textContent='LOW';}
+        document.getElementById('alertBadge').textContent=(stats[currentAtm]&&stats[currentAtm].active)||0;
+    }catch(e){}
+}
+async function loadAlertLog(){
+    const filter=document.getElementById('alertAtmFilter').value;
+    const today=new Date().toISOString().slice(0,10);
+    try{
+        const r=await fetch('/api/alerts/date?start='+today+'&end='+today+'&atm='+filter);const alerts=await r.json();
+        const tbody=document.getElementById('alertLogTable');
+        if(!alerts.length){tbody.innerHTML='<tr><td colspan="5" class="empty">No alerts today</td></tr>';return;}
+        tbody.innerHTML=alerts.map(a=>{const cls=a.severity==='CRITICAL'?'critical':a.severity==='WARNING'?'warning':'info';return '<tr><td>'+a.timestamp+'</td><td>'+a.location+'</td><td>'+a.type+'</td><td><span class="badge '+cls+'">'+a.severity+'</span></td><td>'+a.description+'</td></tr>';}).join('');
+    }catch(e){document.getElementById('alertLogTable').innerHTML='<tr><td colspan="5" class="empty">Error</td></tr>';}
+}
+document.getElementById('alertAtmFilter').addEventListener('change',loadAlertLog);
+async function loadDateLogs(){
+    const from=document.getElementById('dateFrom').value,to=document.getElementById('dateTo').value;
+    try{
+        const r=await fetch('/api/alerts/date?start='+from+'&end='+to);const alerts=await r.json();
+        const tbody=document.getElementById('dateLogTable');
+        if(!alerts.length){tbody.innerHTML='<tr><td colspan="5" class="empty">No alerts in this date range</td></tr>';return;}
+        tbody.innerHTML=alerts.map(a=>{const cls=a.severity==='CRITICAL'?'critical':a.severity==='WARNING'?'warning':'info';return '<tr><td>'+a.timestamp+'</td><td>'+a.location+'</td><td>'+a.type+'</td><td><span class="badge '+cls+'">'+a.severity+'</span></td><td>'+a.description+'</td></tr>';}).join('');
+    }catch(e){document.getElementById('dateLogTable').innerHTML='<tr><td colspan="5" class="empty">Error</td></tr>';}
+}
+async function loadActiveLogs(){
+    try{
+        const r=await fetch('/api/alerts/active');const alerts=await r.json();
+        const tbody=document.getElementById('activeLogTable');
+        if(!alerts.length){tbody.innerHTML='<tr><td colspan="6" class="empty">No active alerts</td></tr>';return;}
+        tbody.innerHTML=alerts.map(a=>{const cls=a.severity==='CRITICAL'?'critical':a.severity==='WARNING'?'warning':'info';return '<tr><td>'+a.timestamp+'</td><td>'+a.location+'</td><td>'+a.type+'</td><td><span class="badge '+cls+'">'+a.severity+'</span></td><td>'+a.description+'</td><td><button class="resolve-btn" data-id="'+a.id+'"><i class="fas fa-check"></i> Resolve</button></td></tr>';}).join('');
+        document.querySelectorAll('.resolve-btn').forEach(b=>b.addEventListener('click',async function(){await fetch('/api/alert/'+this.dataset.id+'/resolve',{method:'POST'});loadActiveLogs();loadLiveData();}));
+    }catch(e){document.getElementById('activeLogTable').innerHTML='<tr><td colspan="6" class="empty">Error</td></tr>';}
+}
+async function loadAtmStatus(){
+    try{
+        const r=await fetch('/api/atms');const atms=await r.json();
+        const gps={'ATM-001':'19.0760, 72.8777','ATM-002':'19.0765, 72.8780','ATM-003':'19.0755, 72.8770'};
+        const locs={'ATM-001':'Building A - Ground Floor','ATM-002':'Building A - First Floor','ATM-003':'Building B - Parking Lot'};
+        document.getElementById('atmGrid').innerHTML=atms.map(a=>{const s=a.status==='ALERT'?'alert':'secure';const tc=a.threat_level==='HIGH'?'#ff4757':a.threat_level==='MEDIUM'?'#ffd93d':'#00ff88';return '<div class="atm-grid-card"><div class="atm-icon"><i class="fas fa-'+(a.status==='ALERT'?'exclamation-triangle':'shield-alt')+'"></i></div><h3>'+a.id+'</h3><div class="loc">'+(locs[a.id]||'')+'</div><div class="status-tag '+s+'"><span class="sec-dot"></span>'+a.status+'</div><div style="font-size:11px;color:var(--text-secondary);margin-bottom:8px">'+(gps[a.id]||'')+'</div><div class="stat-row"><div class="stat-item"><div class="num" style="color:'+tc+'">'+a.persons+'</div><div class="label">Persons</div></div><div class="stat-item"><div class="num" style="color:'+tc+'">'+a.threat_level+'</div><div class="label">Threat</div></div><div class="stat-item"><div class="num" style="color:'+(a.online?'#00ff88':'#ff4757')+'">'+(a.online?'ON':'OFF')+'</div><div class="label">Camera</div></div></div></div>';}).join('');
+    }catch(e){document.getElementById('atmGrid').innerHTML='<div class="empty">Error</div>';}
+}
+async function loadAnalytics(){
+    try{
+        const r=await fetch('/api/analytics');const d=await r.json();
+        document.getElementById('totalAlertsNum').textContent=d.total||0;
+        const dc=document.getElementById('dailyChart'),days=d.daily||{};
+        if(Object.keys(days).length){const mv=Math.max(1,...Object.values(days));dc.innerHTML=Object.keys(days).map(k=>{const v=days[k]||0,p=Math.max(4,(v/mv)*100),sd=new Date(k+'T00:00:00').toLocaleDateString('en',{weekday:'short'});return '<div class="chart-bar-wrap"><div class="chart-bar" style="height:'+p+'%"><span class="val">'+v+'</span></div><span class="lbl">'+sd+'</span></div>';}).join('');}else dc.innerHTML='<div class="empty">No data</div>';
+        renderPie('typeChart',d.by_type||{},['#00d4ff','#ffd93d','#ff4757','#00ff88','#a855f7']);
+        renderPie('atmChart',d.by_atm||{},['#00d4ff','#00ff88','#ffd93d']);
+    }catch(e){}
+}
+function renderPie(id,data,colors){
+    const c=document.getElementById(id),keys=Object.keys(data);
+    if(!keys.length){c.innerHTML='<div class="empty">No data</div>';return;}
+    const total=Object.values(data).reduce((a,b)=>a+b,0)||1;
+    let grad=keys.map((k,i)=>{const p=(data[k]/total)*100,s=keys.slice(0,i).reduce((a,kk)=>a+(data[kk]/total)*100,0);return (colors[i%colors.length])+' '+s+'% '+(s+p)+'%';}).join(',');
+    c.innerHTML='<div class="pie-visual" style="background:conic-gradient('+grad+')"></div><div class="pie-legend">'+keys.map((k,i)=>'<div class="pie-legend-item"><span class="dot" style="background:'+colors[i%colors.length]+'"></span>'+k+' ('+data[k]+')</div>').join('')+'</div>';
+}
+document.getElementById('panicBtn').addEventListener('click',async function(){
+    await fetch('/api/alert',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'PANIC_ALERT',severity:'CRITICAL',description:'EMERGENCY - Panic button triggered!',location:currentAtm})});
+    alert('PANIC ALERT TRIGGERED!');
+    if(currentTab==='alerts')loadAlertLog();
+    if(currentTab==='active')loadActiveLogs();
+});
+</script>
+</body>
+</html>
